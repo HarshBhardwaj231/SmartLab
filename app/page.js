@@ -12,15 +12,10 @@ import {
   Wrench,
   Activity,
   User,
-  GraduationCap,
-  ShieldCheck,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 const GRAD = "bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500";
-const DEMO = [
-  { label: "Student", email: "student@example.com", Icon: GraduationCap },
-];
 const FEATURES = [
   { Icon: Monitor, label: "Lab Management" },
   { Icon: Wrench, label: "Issue Tracking" },
@@ -124,7 +119,7 @@ export default function Login() {
     setTimeout(() => router.push("/dashboard"), 700);
   }
 
-  async function signIn(em, pw, save) {
+  async function signIn(em, pw) {
     setStatus("loading");
     setMsg(null);
     const { error } = await supabase.auth.signInWithPassword({
@@ -137,15 +132,15 @@ export default function Login() {
       return;
     }
     try {
-      if (save && remember) localStorage.setItem("smartlab_email", em);
-      else if (save) localStorage.removeItem("smartlab_email");
+      if (remember) localStorage.setItem("smartlab_email", em);
+      else localStorage.removeItem("smartlab_email");
     } catch {}
     done();
   }
 
   async function submit(e) {
     e.preventDefault();
-    if (mode === "signin") return signIn(email, password, true);
+    if (mode === "signin") return signIn(email, password);
     setStatus("loading");
     setMsg(null);
     const { data, error } = await supabase.auth.signUp({
@@ -246,12 +241,12 @@ export default function Login() {
           <h1 className="text-4xl xl:text-5xl font-extrabold leading-[1.1] tracking-tight text-slate-900">
             Manage{" "}
             <span className="bg-gradient-to-r from-violet-600 to-fuchsia-500 bg-clip-text text-transparent">
-              Smarter
+              Smarter.
             </span>
             <br />
             Maintain{" "}
             <span className="bg-gradient-to-r from-blue-600 to-sky-400 bg-clip-text text-transparent">
-              Better
+              Better.
             </span>
           </h1>
           <p className="mt-5 max-w-md text-base xl:text-lg text-slate-600">
@@ -367,7 +362,7 @@ export default function Login() {
                     onClick={() =>
                       setMsg({
                         type: "info",
-                        text: "Password reset by email is switched on with the email upgrade. For now, ask your admin or use a demo role.",
+                        text: "Password reset by email is switched on with the email upgrade. For now, ask your admin.",
                       })
                     }
                     className="font-medium text-blue-600 hover:underline"
@@ -450,26 +445,6 @@ export default function Login() {
                 {mode === "signin" ? "Sign Up" : "Sign In"}
               </button>
             </p>
-
-            <div className="mt-4 border-t border-slate-200/70 pt-4">
-              <p className="mb-2 text-center text-[11px] uppercase tracking-widest text-slate-400">
-                Try a demo role
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {DEMO.map(({ label, email: em, Icon }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => signIn(em, "demo123456", false)}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white/70 py-2 text-sm font-medium text-slate-700 transition hover:-translate-y-0.5 hover:border-violet-300 hover:bg-violet-50 disabled:opacity-60"
-                  >
-                    <Icon size={15} />
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </section>
