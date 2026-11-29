@@ -20,8 +20,6 @@ import { supabase } from "../lib/supabase";
 const GRAD = "bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500";
 const DEMO = [
   { label: "Student", email: "student@example.com", Icon: GraduationCap },
-  { label: "Technician", email: "tech@example.com", Icon: Wrench },
-  { label: "Admin", email: "admin@example.com", Icon: ShieldCheck },
 ];
 const FEATURES = [
   { Icon: Monitor, label: "Lab Management" },
