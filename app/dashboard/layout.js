@@ -112,7 +112,16 @@ export default function DashboardLayout({ children }) {
   useEffect(() => {
     async function check() {
       const { data } = await supabase.auth.getSession();
-      if (!data.session) return router.replace("/");
+      const qr = new URLSearchParams(window.location.search).get("pc");
+      if (!data.session) {
+        if (qr) localStorage.setItem("qr-pc", qr);
+        return router.replace("/");
+      }
+      const saved = localStorage.getItem("qr-pc");
+      if (saved) {
+        localStorage.removeItem("qr-pc");
+        router.replace("/dashboard/report?pc=" + saved);
+      }
       const { data: p } = await supabase
         .from("profiles")
         .select("*")
