@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   LogOut,
+  Users,
 } from "lucide-react";
 import { supabase } from "../../lib/supabase";
 import { ProfileProvider } from "../../lib/profile";
@@ -24,6 +25,7 @@ const MENUS = {
     ["Labs", "/dashboard/labs", Building2],
     ["Computers", "/dashboard/computers", Monitor],
     ["Issues", "/dashboard/issues", Ticket],
+    ["Users", "/dashboard/users", Users],
   ],
   technician: [
     D,
