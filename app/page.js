@@ -22,7 +22,7 @@ const FEATURES = [
   { Icon: Activity, label: "Real-Time Insights" },
 ];
 // Flip a provider to true after it is switched on in Supabase
-const SOCIAL_READY = { github: false, google: false, apple: false };
+const SOCIAL_READY = { github: true, google: true, apple: false };
 
 function Logo({ id, size = 48 }) {
   return (
@@ -359,12 +359,7 @@ export default function Login() {
                   </label>
                   <button
                     type="button"
-                    onClick={() =>
-                      setMsg({
-                        type: "info",
-                        text: "Password reset by email is switched on with the email upgrade. For now, ask your admin.",
-                      })
-                    }
+                    onClick={() => router.push("/reset")}
                     className="font-medium text-blue-600 hover:underline"
                   >
                     Forgot password?
