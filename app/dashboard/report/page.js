@@ -20,7 +20,7 @@ const FIELD =
 const FIELDS = [
   ["full_name", "Name"],
   ["enrollment_no", "Enrollment number"],
-  ["class_name", "Class"],
+  ["class_name", "Branch"],
   ["year", "Year"],
 ];
 
