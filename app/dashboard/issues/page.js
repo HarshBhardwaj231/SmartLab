@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
+import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import IssueList from "../../../lib/IssueList";
 import Select from "../../../lib/Select";
 import { supabase } from "../../../lib/supabase";
@@ -47,6 +49,7 @@ function triage(t) {
 
 export default function IssuesPage() {
   const p = useProfile();
+  const pc = useSearchParams().get('pc')
   const [open, setOpen] = useState(false);
   const [pcs, setPcs] = useState([]);
   const [f, setF] = useState(EMPTY);
@@ -223,6 +226,12 @@ export default function IssuesPage() {
         </form>
       )}
 
+      {pc && (
+        <p className="text-sm text-slate-600">
+          Showing unresolved issues for one PC.{' '}
+          <Link href="/dashboard/issues" className="font-semibold text-blue-600 underline">Show all issues</Link>
+        </p>
+      )}
       <IssueList key={version} mode="all" />
     </div>
   );

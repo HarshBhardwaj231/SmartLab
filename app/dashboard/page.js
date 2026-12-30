@@ -362,10 +362,10 @@ export default function DashboardHome() {
       return {
         key: "n" + i.id,
         tone: "red",
-        href: "/dashboard/issues",
+        href: "/dashboard/issues?pc=" + i.pc_id,
         cta: "Open issues",
         who: x ? `PC-${x.pc_no}, ${labName(x.lab_id)}` : "PC",
-        text: `"${i.title}" has no technician, open for ${ago(i.created_at)}`,
+        text: `"${i.title}" is open for ${ago(i.created_at)}`,
       };
     }),
     ...stuck.map((i) => {
@@ -373,7 +373,7 @@ export default function DashboardHome() {
       return {
         key: "s" + i.id,
         tone: "amber",
-        href: "/dashboard/issues",
+        href: "/dashboard/issues?pc=" + i.pc_id,
         cta: "Open issues",
         who: x ? `PC-${x.pc_no}, ${labName(x.lab_id)}` : "PC",
         text: `"${i.title}" is still ${i.status.toLowerCase()} after ${ago(i.created_at)}`,
