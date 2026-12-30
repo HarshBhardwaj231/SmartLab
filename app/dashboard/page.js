@@ -302,7 +302,7 @@ export default function DashboardHome() {
               Something not working?
             </h3>
             <p className="text-sm text-slate-500">
-              Report a problem with a lab PC and a technician will pick it up.
+              Report a problem with a lab PC and the admin will look into it.
             </p>
           </div>
           <Link
@@ -339,9 +339,9 @@ export default function DashboardHome() {
   // ---------- ADMIN + TECHNICIAN ----------
   const tech = p.role === "technician";
   const unresolved = issues.filter((i) => i.status !== "Resolved");
-  const noTech = unresolved.filter((i) => !i.assigned_to);
+  const noTech = unresolved.filter((i) => i.status === "Open" && ageDays(i.created_at) <= STUCK_DAYS);
   const stuck = unresolved.filter(
-    (i) => i.assigned_to && ageDays(i.created_at) > STUCK_DAYS,
+    (i) => ageDays(i.created_at) > STUCK_DAYS,
   );
   const withTicket = new Set(unresolved.map((i) => i.pc_id));
   const downNoTicket = pcs.filter(
@@ -426,7 +426,7 @@ export default function DashboardHome() {
                   All clear, {first}
                 </div>
                 <div className="text-sm text-emerald-700">
-                  No issue is waiting for a technician, nothing is stuck, and
+                  No new issue is waiting, nothing is stuck, and
                   every broken PC has been reported.
                 </div>
               </div>
@@ -521,8 +521,8 @@ export default function DashboardHome() {
             ) : (
               <Stat
                 Icon={Inbox}
-                label="No technician"
-                value={noTech.length}
+                label="New issues"
+                value={unresolved.filter((i) => i.status === "Open").length}
                 tone={noTech.length ? "red" : "slate"}
               />
             )}
