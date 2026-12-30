@@ -1,8 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Monitor,
+  User,
+  Camera,
+  CheckCircle2,
+  AlertTriangle,
+  Send,
+} from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { useProfile } from "../../../lib/profile";
+
+const GRAD = "bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500";
+const CARD =
+  "rounded-3xl border border-white/80 bg-white/75 p-5 shadow-[0_10px_40px_-20px_rgba(99,102,241,0.35)] backdrop-blur";
+const FIELD =
+  "w-full rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-500/15";
+const FIELDS = [
+  ["full_name", "Name"],
+  ["enrollment_no", "Enrollment number"],
+  ["class_name", "Class"],
+  ["year", "Year"],
+];
 
 function triage(t) {
   let category = "Hardware";
@@ -21,6 +41,17 @@ function triage(t) {
     priority = "High";
   else if (/keyboard|mouse|cable|dust/i.test(t)) priority = "Low";
   return { category, priority };
+}
+
+function Title({ Icon, text }) {
+  return (
+    <h3 className="mb-4 flex items-center gap-2 font-bold text-slate-900">
+      <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-100 text-violet-600">
+        <Icon size={17} />
+      </span>
+      {text}
+    </h3>
+  );
 }
 
 export default function Report() {
@@ -107,102 +138,129 @@ export default function Report() {
     router.push("/dashboard/my-issues");
   }
 
-  if (pcs === null) return <p className="text-slate-500">Loading...</p>;
+  if (pcs === null)
+    return <div className="h-72 animate-pulse rounded-3xl bg-white/70" />;
   if (pcs.length === 0)
-    return <p className="text-slate-600">No PCs have been added yet.</p>;
+    return (
+      <div className={CARD + " text-slate-600"}>
+        No PCs have been added yet.
+      </div>
+    );
 
-  const box = "w-full border rounded-lg px-3 py-2 mb-3 text-slate-900";
-  const fields = [
-    ["full_name", "Name"],
-    ["enrollment_no", "Enrollment number"],
-    ["class_name", "Class"],
-    ["year", "Year"],
-  ];
+  const choice = (on, color) =>
+    "flex items-center justify-center gap-2 rounded-2xl border py-3 text-sm font-semibold transition " +
+    (on ? color : "border-slate-200 bg-white/80 text-slate-500");
 
   return (
-    <form
-      onSubmit={submit}
-      className="bg-white rounded-xl p-6 shadow-sm max-w-xl"
-    >
-      <h2 className="font-semibold text-slate-900 mb-4">Report a PC</h2>
-
-      <select
-        required
-        value={pcId}
-        onChange={(e) => setPcId(e.target.value)}
-        className={box}
-      >
-        <option value="">Choose a PC</option>
-        {pcs.map((x) => (
-          <option key={x.id} value={x.id}>
-            PC-{x.pc_no} ({x.labs?.name})
-          </option>
-        ))}
-      </select>
-
-      {fields.map(([key, label]) => (
-        <input
-          key={key}
+    <form onSubmit={submit} className="mx-auto max-w-2xl space-y-5">
+      <div className={CARD}>
+        <Title Icon={Monitor} text="Which PC?" />
+        <select
           required
-          placeholder={label}
-          value={who[key]}
-          onChange={(e) => setWho({ ...who, [key]: e.target.value })}
-          className={box}
-        />
-      ))}
+          value={pcId}
+          onChange={(e) => setPcId(e.target.value)}
+          className={FIELD}
+        >
+          <option value="">Choose a PC</option>
+          {pcs.map((x) => (
+            <option key={x.id} value={x.id}>
+              PC-{x.pc_no} ({x.labs?.name})
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <div className="flex gap-4 mb-3 text-slate-900">
-        <label>
+      <div className={CARD}>
+        <Title Icon={User} text="Your details" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FIELDS.map(([key, label]) => (
+            <input
+              key={key}
+              required
+              placeholder={label}
+              aria-label={label}
+              value={who[key]}
+              onChange={(e) => setWho({ ...who, [key]: e.target.value })}
+              className={FIELD}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className={CARD + " space-y-3"}>
+        <Title Icon={AlertTriangle} text="PC condition" />
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            aria-pressed={!working}
+            onClick={() => setWorking(false)}
+            className={choice(
+              !working,
+              "border-rose-300 bg-rose-50 text-rose-600",
+            )}
+          >
+            <AlertTriangle size={17} /> Not working
+          </button>
+          <button
+            type="button"
+            aria-pressed={working}
+            onClick={() => setWorking(true)}
+            className={choice(
+              working,
+              "border-emerald-300 bg-emerald-50 text-emerald-700",
+            )}
+          >
+            <CheckCircle2 size={17} /> Working
+          </button>
+        </div>
+        {!working && (
           <input
-            type="radio"
-            checked={!working}
-            onChange={() => setWorking(false)}
-          />{" "}
-          Not working
-        </label>
-        <label>
+            required
+            placeholder="What is wrong?"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className={FIELD}
+          />
+        )}
+        <textarea
+          rows="3"
+          placeholder="More details (optional)"
+          value={desc}
+          onChange={(e) => setDesc(e.target.value)}
+          className={FIELD}
+        />
+
+        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/50 p-6 text-center transition hover:border-violet-400">
+          <Camera size={26} className="text-violet-600" />
+          <span className="break-all text-sm font-semibold text-slate-700">
+            {file ? file.name : "Add a photo or short video"}
+          </span>
+          <span className="text-xs text-slate-400">
+            {file ? "Tap to change" : "Optional, up to 50 MB"}
+          </span>
           <input
-            type="radio"
-            checked={working}
-            onChange={() => setWorking(true)}
-          />{" "}
-          Working
+            type="file"
+            accept="image/*,video/*"
+            onChange={(e) => setFile(e.target.files[0] || null)}
+            className="sr-only"
+          />
         </label>
       </div>
 
-      {!working && (
-        <input
-          required
-          placeholder="What is wrong?"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className={box}
-        />
+      {msg && (
+        <p
+          role="alert"
+          className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600"
+        >
+          {msg}
+        </p>
       )}
-      <textarea
-        rows="3"
-        placeholder="More details (optional)"
-        value={desc}
-        onChange={(e) => setDesc(e.target.value)}
-        className={box}
-      />
 
-      <label className="text-sm text-slate-500">
-        Photo or short video (optional)
-      </label>
-      <input
-        type="file"
-        accept="image/*,video/*"
-        onChange={(e) => setFile(e.target.files[0] || null)}
-        className={box}
-      />
-
-      {msg && <p className="text-red-600 text-sm mb-2">{msg}</p>}
       <button
         disabled={busy}
-        className="w-full bg-blue-600 text-white rounded-lg py-2.5 font-semibold"
+        className={`flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-semibold text-white shadow-lg shadow-violet-500/30 transition hover:-translate-y-0.5 disabled:opacity-60 ${GRAD}`}
       >
-        {busy ? "Submitting..." : "Submit"}
+        <Send size={18} /> {busy ? "Submitting..." : "Submit report"}
       </button>
     </form>
   );
