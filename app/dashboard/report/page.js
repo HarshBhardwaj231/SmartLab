@@ -230,21 +230,35 @@ export default function Report() {
           className={FIELD}
         />
 
-        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/50 p-6 text-center transition hover:border-violet-400">
-          <Camera size={26} className="text-violet-600" />
-          <span className="break-all text-sm font-semibold text-slate-700">
-            {file ? file.name : "Add a photo or short video"}
-          </span>
-          <span className="text-xs text-slate-400">
-            {file ? "Tap to change" : "Optional, up to 50 MB"}
-          </span>
-          <input
-            type="file"
-            accept="image/*,video/*"
-            onChange={(e) => setFile(e.target.files[0] || null)}
-            className="sr-only"
-          />
-        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {[
+            ["Take photo", "image/*", "environment"],
+            ["Record video", "video/*", "environment"],
+            ["Gallery", "image/*,video/*", undefined],
+          ].map(([label, accept, capture]) => (
+            <label
+              key={label}
+              className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/50 p-4 text-center"
+            >
+              <Camera size={24} className="text-violet-600" />
+              <span className="text-xs font-semibold text-slate-700">
+                {label}
+              </span>
+              <input
+                type="file"
+                accept={accept}
+                capture={capture}
+                onChange={(e) => setFile(e.target.files[0] || null)}
+                className="sr-only"
+              />
+            </label>
+          ))}
+        </div>
+        <p className="break-all text-center text-xs text-slate-500">
+          {file
+            ? "Selected: " + file.name
+            : "Optional, up to 50 MB. Keep videos under 15 seconds."}
+        </p>
       </div>
 
       {msg && (
