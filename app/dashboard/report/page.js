@@ -5,6 +5,8 @@ import {
   Monitor,
   User,
   Camera,
+  Video,
+  Image as Gallery,
   CheckCircle2,
   AlertTriangle,
   Send,
@@ -68,7 +70,7 @@ export default function Report() {
   const [working, setWorking] = useState(false);
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState({});
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -92,22 +94,25 @@ export default function Report() {
   async function submit(e) {
     e.preventDefault();
     setMsg("");
-    if (file && file.size > 50 * 1024 * 1024)
-      return setMsg("File is too big. Keep it under 50 MB.");
+    const chosen = Object.values(files);
+    if (chosen.some((f) => f.size > 50 * 1024 * 1024))
+      return setMsg("Each file must be under 50 MB.");
     setBusy(true);
     const fail = (text) => {
       setMsg(text);
       setBusy(false);
     };
 
-    let media_path = null;
-    if (file) {
-      media_path = `${p.id}/${Date.now()}.${file.name.split(".").pop()}`;
-      const { error } = await supabase.storage
-        .from("reports")
-        .upload(media_path, file);
+    const paths = [];
+    for (const f of chosen) {
+      const kind = f.type.startsWith("video") ? "video" : "photo";
+      const path = p.id + "/" + Date.now() + "-" + kind + "." + f.name.split(".").pop();
+      const { error } = await supabase.storage.from("reports").upload(path, f);
       if (error) return fail(error.message);
+      paths.push(path);
     }
+    const media_path = paths.join(",") || null;
+
 
     const heading = working ? "PC is working" : title;
     const t = working
@@ -232,33 +237,22 @@ export default function Report() {
 
         <div className="grid grid-cols-3 gap-2">
           {[
-            ["Take photo", "image/*", "environment"],
-            ["Record video", "video/*", "environment"],
-            ["Gallery", "image/*,video/*", undefined],
-          ].map(([label, accept, capture]) => (
-            <label
-              key={label}
-              className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/50 p-4 text-center"
-            >
-              <Camera size={24} className="text-violet-600" />
-              <span className="text-xs font-semibold text-slate-700">
-                {label}
-              </span>
-              <input
-                type="file"
-                accept={accept}
-                capture={capture}
-                onChange={(e) => setFile(e.target.files[0] || null)}
-                className="sr-only"
-              />
+            ["Photo", Camera, "image/*", "environment", files.photo],
+            ["Video", Video, "video/*", "environment", files.video],
+            ["Gallery", Gallery, "image/*,video/*", undefined, null],
+          ].map(([label, Icon, accept, capture, done]) => (
+            <label key={label} className={"flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border py-3 text-xs font-semibold " + (done ? "border-emerald-300 bg-emerald-50 text-emerald-700" : "border-violet-100 bg-violet-50 text-violet-700")}>
+              {done ? <CheckCircle2 size={22} /> : <Icon size={22} />}
+              {done ? label + " added" : label}
+              <input type="file" accept={accept} capture={capture} className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files[0];
+                  if (f) setFiles((old) => ({ ...old, [f.type.startsWith("video") ? "video" : "photo"]: f }));
+                }} />
             </label>
           ))}
         </div>
-        <p className="break-all text-center text-xs text-slate-500">
-          {file
-            ? "Selected: " + file.name
-            : "Optional, up to 50 MB. Keep videos under 15 seconds."}
-        </p>
+        <p className="text-center text-xs text-slate-500">One photo and one video, up to 50 MB each.</p>
       </div>
 
       {msg && (
