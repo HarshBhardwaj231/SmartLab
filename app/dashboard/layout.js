@@ -132,8 +132,7 @@ export default function DashboardLayout({ children }) {
         const { count } = await supabase
           .from("issues")
           .select("id", { count: "exact", head: true })
-          .is("assigned_to", null)
-          .neq("status", "Resolved");
+          .eq("status", "Open");
         setWaiting(count || 0);
       }
     }
@@ -297,12 +296,12 @@ export default function DashboardLayout({ children }) {
                 href="/dashboard/issues"
                 aria-label={
                   waiting
-                    ? `${waiting} issues waiting for a technician`
+                    ? `${waiting} issues waiting for action`
                     : "Issues"
                 }
                 title={
                   waiting
-                    ? `${waiting} waiting for a technician`
+                    ? `${waiting} waiting for action`
                     : "No issues waiting"
                 }
                 className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/80 bg-white/80 text-slate-600 shadow-sm transition hover:text-violet-600"

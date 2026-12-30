@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../../../../lib/supabase";
 import { useProfile } from "../../../../lib/profile";
+import IssueList from "../../../../lib/IssueList";
 
 const GRAD = "bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500";
 const CARD =
@@ -161,7 +162,7 @@ export default function PCDetails() {
         ? "bg-amber-100 text-amber-700"
         : "bg-rose-100 text-rose-600";
 
-  const unassigned = open.filter((i) => !i.assigned_to);
+  const unassigned = open.filter((i) => i.status === "Open");
   const stuck = open.filter(
     (i) => Date.now() - new Date(i.created_at).getTime() > 3 * 86400000,
   );
@@ -192,8 +193,8 @@ export default function PCDetails() {
       tips.push({
         tone: "amber",
         Icon: Ticket,
-        title: `${unassigned.length} ${unassigned.length === 1 ? "issue is" : "issues are"} waiting for a technician`,
-        text: "Open All Issues and press Take, so someone owns the repair.",
+        title: `${unassigned.length} ${unassigned.length === 1 ? "issue is" : "issues are"} waiting for action`,
+        text: "Set the status to In Progress when work starts.",
         href: "/dashboard/issues",
         cta: "Open issues",
       });
@@ -203,7 +204,7 @@ export default function PCDetails() {
         tone: "red",
         Icon: Clock,
         title: "An issue has been open for over 3 days",
-        text: "Check with the technician, or reassign it if they are busy.",
+        text: "Check on the repair and update the status.",
         href: "/dashboard/issues",
         cta: "Review",
       });
@@ -398,67 +399,7 @@ export default function PCDetails() {
         </div>
       )}
 
-      <div className={CARD}>
-        <h3 className="mb-4 font-bold text-slate-900">
-          Issue history{" "}
-          <span className="ml-1 font-normal text-slate-400">
-            ({issues.length})
-          </span>
-        </h3>
-        {issues.length === 0 ? (
-          <p className="py-4 text-sm text-slate-500">
-            No issues have been reported for this PC.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
-                  <th className="pb-3 pr-4 font-semibold">Reported</th>
-                  <th className="pb-3 pr-4 font-semibold">Issue</th>
-                  <th className="pb-3 pr-4 font-semibold">Category</th>
-                  <th className="pb-3 pr-4 font-semibold">Priority</th>
-                  <th className="pb-3 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {issues.map((i) => (
-                  <tr
-                    key={i.id}
-                    className="border-t border-slate-100 text-slate-700"
-                  >
-                    <td className="whitespace-nowrap py-3.5 pr-4 text-slate-500">
-                      {ago(i.created_at)} ago
-                    </td>
-                    <td className="py-3.5 pr-4">{i.title}</td>
-                    <td className="py-3.5 pr-4">{i.category}</td>
-                    <td className="py-3.5 pr-4">
-                      <span
-                        className={
-                          "rounded-full px-2.5 py-0.5 text-xs font-semibold " +
-                          (PRI[i.priority] || "bg-slate-100 text-slate-600")
-                        }
-                      >
-                        {i.priority}
-                      </span>
-                    </td>
-                    <td className="py-3.5">
-                      <span
-                        className={
-                          "rounded-full px-3 py-1 text-xs font-semibold " +
-                          (ISSUE_CLS[i.status] || "bg-slate-100 text-slate-600")
-                        }
-                      >
-                        {i.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
+      <h3 className="font-bold text-slate-900">Issue history ({issues.length})</h3>
+      <IssueList key={issues.length} pcId={id} /></div>
   );
 }

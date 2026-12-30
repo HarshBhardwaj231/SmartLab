@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { useProfile } from "../../../lib/profile";
+import { triage } from "../../../lib/triage";
 
 const GRAD = "bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500";
 const CARD =
@@ -26,24 +27,7 @@ const FIELDS = [
   ["year", "Year"],
 ];
 
-function triage(t) {
-  let category = "Hardware";
-  if (/internet|wifi|network|lan|ethernet/i.test(t)) category = "Network";
-  else if (/power|electric|ups/i.test(t)) category = "Power";
-  else if (
-    /blue ?screen|crash|freez|hang|slow|virus|software|install|windows|chrome|app/i.test(
-      t,
-    )
-  )
-    category = "Software";
-  let priority = "Medium";
-  if (/smoke|burn|fire|shock|not starting|won.?t (start|turn)/i.test(t))
-    priority = "Critical";
-  else if (/blue ?screen|no display|crash|freez|overheat/i.test(t))
-    priority = "High";
-  else if (/keyboard|mouse|cable|dust/i.test(t)) priority = "Low";
-  return { category, priority };
-}
+
 
 function Title({ Icon, text }) {
   return (
