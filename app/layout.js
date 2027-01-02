@@ -7,8 +7,10 @@ const font = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: "SmartLab",
-  description: "Smarter lab management for campuses",
+  title: "SmartLab | Computer Lab Issue Reporting System",
+  description:
+    "SmartLab lets students report college computer lab problems by scanning a QR code, and helps admins track and fix them.",
+  verification: { google: "BNS3V7OMKc_SJy8tumceIe3Zvuq7viZXy_elPzJd-UQ" },
 };
 
 export default function RootLayout({ children }) {
