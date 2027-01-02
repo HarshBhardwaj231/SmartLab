@@ -10,6 +10,7 @@ import {
 import { supabase } from "../../../lib/supabase";
 import { useProfile } from "../../../lib/profile";
 import Select from "../../../lib/Select";
+import UserStats from "../../../lib/UserStats";
 
 const GRAD = "bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500";
 const CARD =
@@ -126,26 +127,7 @@ export default function Users() {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat
-          Icon={ShieldCheck}
-          label="Admins"
-          value={n("admin")}
-          tone="bg-violet-100 text-violet-600"
-        />
-        <Stat
-          Icon={Wrench}
-          label="Technicians"
-          value={n("technician")}
-          tone="bg-sky-100 text-sky-600"
-        />
-        <Stat
-          Icon={GraduationCap}
-          label="Students"
-          value={n("student")}
-          tone="bg-slate-100 text-slate-500"
-        />
-      </div>
+      <UserStats />
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
