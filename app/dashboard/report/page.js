@@ -53,6 +53,7 @@ export default function Report() {
   });
   const [working, setWorking] = useState(false);
   const [title, setTitle] = useState("");
+  const [cat, setCat] = useState("");
   const [desc, setDesc] = useState("");
   const [files, setFiles] = useState({});
   const [msg, setMsg] = useState("");
@@ -109,6 +110,7 @@ export default function Report() {
         title: heading,
         description: desc,
         ...t,
+        ...(cat && !working && { category: cat }),
         status: "Open",
         reported_by: p.id,
       })
@@ -210,6 +212,14 @@ export default function Report() {
             onChange={(e) => setTitle(e.target.value)}
             className={FIELD}
           />
+        )}
+        {!working && (
+          <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Problem type" className={FIELD}>
+            <option value="">Problem type: Not sure</option>
+            {["Hardware", "Software", "Network", "Power"].map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
         )}
         <textarea
           rows="3"
