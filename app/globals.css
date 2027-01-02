@@ -39,3 +39,7 @@ body {
     filter: invert(1) hue-rotate(180deg);
   }
 }
+/* stop wide tables from stretching the page on phones */
+.grid > * {
+  min-width: 0;
+}
