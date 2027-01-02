@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Building2, Plus, Trash2 } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { useProfile } from "../../../lib/profile";
+import LabEdit from "../../../lib/LabEdit";
 
 const GRAD = "bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500";
 const CARD =
@@ -34,7 +35,7 @@ export default function Labs() {
   const load = useCallback(async () => {
     const a = await supabase
       .from("labs")
-      .select("id,name,total_pcs")
+      .select("id,name,total_pcs,prefix")
       .order("id");
     const b = await supabase
       .from("pcs")
@@ -205,6 +206,7 @@ export default function Labs() {
                     style={{ width: h + "%" }}
                   />
                 </div>
+                {admin && <LabEdit lab={l} count={lp.length} onSaved={load} />}
                 {admin && (
                   <button
                     onClick={() => remove(l)}
@@ -221,7 +223,7 @@ export default function Labs() {
                     href={"/dashboard/pcs/" + x.id}
                     className={`rounded-xl border px-2 py-2.5 text-center text-xs font-semibold transition hover:-translate-y-0.5 hover:shadow-md ${BOX[x.status]}`}
                   >
-                    PC{x.pc_no}
+                    {l.prefix}{x.pc_no}
                   </Link>
                 ))}
               </div>
