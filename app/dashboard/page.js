@@ -244,7 +244,7 @@ export default function DashboardHome() {
           .from("issues")
           .select(
             "id,pc_id,title,category,priority,status,assigned_to,reported_by,created_at",
-          )
+          ).neq("title", "PC is working")
           .order("created_at", { ascending: false }),
       ]);
       const labs = a.data || [];

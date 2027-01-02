@@ -85,7 +85,7 @@ export default function PCDetails() {
     const b = await supabase
       .from("issues")
       .select("id,title,category,priority,status,created_at,assigned_to")
-      .eq("pc_id", id)
+      .eq("pc_id", id).neq("title", "PC is working")
       .order("created_at", { ascending: false });
     setPc(a.data || false);
     setIssues(b.data || []);
