@@ -27,3 +27,15 @@ body {
   word-spacing: 0.05em;
   line-height: 1.65;
 }
+@media screen {
+  html.dark {
+    background: #fff;
+    filter: invert(0.92) hue-rotate(180deg);
+  }
+  /* keep photos, videos and QR codes normal */
+  html.dark img,
+  html.dark video,
+  html.dark svg[shape-rendering="crispEdges"] {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}

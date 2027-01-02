@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import ThemeToggle from "../lib/ThemeToggle";
 
 const font = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -13,10 +14,16 @@ export const metadata = {
   verification: { google: "BNS3V7OMKc_SJy8tumceIe3Zvuq7viZXy_elPzJd-UQ" },
 };
 
+const LOAD_THEME = `try { if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark"); } catch {}`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className={font.className}>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body className={font.className}>
+        <script dangerouslySetInnerHTML={{ __html: LOAD_THEME }} />
+        {children}
+        <ThemeToggle />
+      </body>
     </html>
   );
 }
